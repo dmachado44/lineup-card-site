@@ -129,10 +129,34 @@
      them together). The ticket is the section's one sticker. ── */
   .tp-plan-col[hidden], .tp-chip[hidden], [data-tp-hide][hidden], [data-tp-show][hidden] { display: none !important; }
   .tp-plan-col { max-width: 520px; margin-inline: auto; text-align: left; }
+  /* The ticket's outline is drawn, not bordered, so the two notches are real
+     bites: an ink layer and a panel layer 2px inside it, each masked with a
+     hole at the perforation, and a hard drop shadow that follows the shape
+     (iOS TicketShape). --tp-stub is the stub's width; the notches sit on it. */
   .tp-ticket {
-    position: relative; display: flex; min-height: 232px; margin-right: 4px;
-    background: var(--panel); border: 2px solid var(--sticker-ink); border-radius: var(--radius-card);
-    box-shadow: var(--shadow-sticker);
+    --tp-stub: 124px; --tp-notch: 11px;
+    position: relative; isolation: isolate; display: flex; min-height: 232px; margin-right: 4px; padding: 2px;
+    filter: drop-shadow(4px 4px 0 var(--sticker-ink));
+  }
+  .tp-ticket::before, .tp-ticket::after {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 51%; mask-size: 100% 51%;
+    -webkit-mask-position: top, bottom; mask-position: top, bottom;
+  }
+  .tp-ticket::before {
+    inset: 0; border-radius: var(--radius-card); background: var(--sticker-ink);
+    --hole: transparent calc(var(--tp-notch) - .5px), #000 var(--tp-notch);
+    --cx: calc(100% - var(--tp-stub) - 3px);
+    -webkit-mask-image: radial-gradient(circle at var(--cx) 0, var(--hole)), radial-gradient(circle at var(--cx) 100%, var(--hole));
+            mask-image: radial-gradient(circle at var(--cx) 0, var(--hole)), radial-gradient(circle at var(--cx) 100%, var(--hole));
+  }
+  .tp-ticket::after {
+    inset: 2px; border-radius: calc(var(--radius-card) - 2px); background: var(--panel);
+    --hole: transparent calc(var(--tp-notch) + 1.5px), #000 calc(var(--tp-notch) + 2px);
+    --cx: calc(100% - var(--tp-stub) - 1px);
+    -webkit-mask-image: radial-gradient(circle at var(--cx) -2px, var(--hole)), radial-gradient(circle at var(--cx) calc(100% + 2px), var(--hole));
+            mask-image: radial-gradient(circle at var(--cx) -2px, var(--hole)), radial-gradient(circle at var(--cx) calc(100% + 2px), var(--hole));
   }
   .tp-ticket.tp-tip { animation: tpTip .45s cubic-bezier(.3,1.2,.5,1) both; }
   @keyframes tpTip { 0% { transform: rotate(-1.5deg) scale(.98); } 100% { transform: none; } }
@@ -150,14 +174,8 @@
     font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink-secondary);
     border: 2px dashed var(--hairline-strong);
   }
-  .tp-perf { position: relative; flex: none; width: 0; border-left: 2px dashed var(--hairline-strong); margin: 10px 0; }
-  .tp-perf::before, .tp-perf::after {
-    content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 50%;
-    background: var(--page); border: 2px solid var(--sticker-ink);
-  }
-  .tp-perf::before { top: -23px; clip-path: inset(50% 0 0 0); }
-  .tp-perf::after { bottom: -23px; clip-path: inset(0 0 50% 0); }
-  .tp-stub { flex: none; width: 124px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-6); padding: 10px var(--space-6); }
+  .tp-perf { flex: none; width: 0; border-left: 2px dashed var(--hairline-strong); margin: 18px 0; }
+  .tp-stub { flex: none; width: var(--tp-stub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-6); padding: 10px var(--space-6); }
   .tp-stub img { width: 60px; height: 70px; }
   .tp-stub b { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 18px; line-height: 1; text-align: center; color: var(--ink); }
   .tp-stub small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-down); text-align: center; }
@@ -179,7 +197,7 @@
   .tp-plan-col .sticker-btn { margin-top: var(--space-32); }
   @media (max-width: 480px) {
     .tp-price { font-size: 62px; }
-    .tp-stub { width: 100px; }
+    .tp-ticket { --tp-stub: 100px; }
     .tp-stub img { width: 52px; height: 61px; }
     .tp-main { padding: var(--space-16) var(--space-16) var(--space-12); }
     .tp-gets { grid-template-columns: 1fr; }
