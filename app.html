@@ -33,7 +33,7 @@
 
   <!-- ── SEO ── -->
   <title>Leadoff · The coach web app</title>
-  <meta name="description" content="Baseball and softball lineup builder for youth teams. Auto-assign fielding positions, set batting orders, save game lineups, and share with your team. Part of Leadoff Pro, free for 7 days." />
+  <meta name="description" content="Baseball and softball lineup builder for youth teams. Auto-assign fielding positions, set batting orders, save game lineups, and share with your team. Free for 7 days." />
   <meta name="keywords" content="youth baseball lineup builder, softball lineup generator, little league lineup maker, batting order generator, fielding rotation tool, coach pitch lineup, youth sports lineup card, baseball lineup auto assign positions" />
   <link rel="canonical" href="https://app.getleadoff.com/app" />
 
@@ -55,7 +55,7 @@
 
   <!-- ── Open Graph ── -->
   <meta property="og:title" content="Build a fair lineup in your browser · Leadoff" />
-  <meta property="og:description" content="Auto-assign fielding positions, save game lineups, and build fair rotations for your youth baseball or softball team. Part of Leadoff Pro, free for 7 days." />
+  <meta property="og:description" content="Auto-assign fielding positions, save game lineups, and build fair rotations for your youth baseball or softball team. Free for 7 days." />
   <meta property="og:url" content="https://app.getleadoff.com/app" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://getleadoff.com/og.png" />
@@ -64,7 +64,7 @@
   <!-- ── Twitter Card ── -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Build a fair lineup in your browser · Leadoff" />
-  <meta name="twitter:description" content="Lineup builder for youth baseball and softball teams. Auto-assign positions, save game history, and build fair rotations. Part of Leadoff Pro, free for 7 days." />
+  <meta name="twitter:description" content="Lineup builder for youth baseball and softball teams. Auto-assign positions, save game history, and build fair rotations. Free for 7 days." />
   <meta name="twitter:image" content="https://getleadoff.com/og.png" />
 
   <!-- ── Structured Data ── -->
@@ -74,12 +74,12 @@
     "@type": "SoftwareApplication",
     "name": "Leadoff · Baseball & Softball Lineup Builder",
     "url": "https://app.getleadoff.com/app",
-    "description": "An online lineup builder for youth baseball and softball teams. Auto-assign fielding positions, generate batting orders, save past game lineups, and share with your team. Part of Leadoff Pro, with a 7-day free trial.",
+    "description": "An online lineup builder for youth baseball and softball teams. Auto-assign fielding positions, generate batting orders, save past game lineups, and share with your team. Starts with a 7-day free trial.",
     "applicationCategory": "SportsApplication",
     "operatingSystem": "Web, iOS",
     "offers": [
-      { "@type": "Offer", "name": "Leadoff Pro, monthly", "price": "2.99", "priceCurrency": "USD" },
-      { "@type": "Offer", "name": "Leadoff Pro, yearly", "price": "12.99", "priceCurrency": "USD" }
+      { "@type": "Offer", "name": "Leadoff, monthly", "price": "2.99", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Leadoff, yearly", "price": "12.99", "priceCurrency": "USD" }
     ],
     "creator": {
       "@type": "Organization",
@@ -91,6 +91,8 @@
   </script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <!-- Team Pass launch switch (shared with /pricing and /success) -->
+  <script src="/team-pass.js"></script>
   <!-- Firebase (compat SDK) -->
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2254,6 +2256,20 @@
       margin-bottom: 28px;
     }
     .upgrade-toggle { margin: 0 auto 24px; }
+    .upgrade-toggle button[hidden] { display: none; }
+    /* Three plans on a phone: the saving moves off the Yearly tab so the row fits */
+    @media (max-width: 440px) { .upgrade-toggle.has-season .upgrade-save { display: none; } }
+    /* Team Pass (Dec 2026): the plan's name over the title, and one quiet
+       line on how many teams it covers. */
+    .upgrade-kicker {
+      font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--accent-down); margin-bottom: 8px;
+    }
+    .upgrade-sub.has-covers { margin-bottom: 8px; }
+    .upgrade-covers {
+      font-size: 14px; font-style: italic; color: var(--ink-secondary);
+      line-height: 1.4; margin-bottom: 28px;
+    }
     .upgrade-save {
       display: inline-block;
       padding: 2px 7px;
@@ -2925,6 +2941,7 @@
     .lc-menu-head { padding: 8px 10px 10px; border-bottom: 1px solid var(--hairline); margin-bottom: 6px; }
     .lc-menu-head b { display: block; font-size: 15px; }
     .lc-menu-head span { font-size: 13px; color: var(--ink-secondary); word-break: break-all; }
+    .lc-menu-head .lc-menu-plan { display: block; margin-top: 4px; word-break: normal; }
     .lc-menu-head--bar { display: flex; align-items: center; gap: 8px; padding: 4px 4px 8px 10px; }
     /* Back to league rules? (Dan, Nov 7 2026): the question, what changes as
        a list, then one quiet button named for the action. Not red: it's
@@ -3015,6 +3032,13 @@
     .sb-item.active { background: var(--gray-5); color: var(--ink); font-weight: 700; }
     .sb-share { box-shadow: inset 0 0 0 1.5px var(--hairline); }
     .sb-lbl { transition: opacity .14s .16s; }
+    /* Team Pass: who covers this team, for a coach without their own plan */
+    .sb-pass {
+      display: flex; align-items: center; gap: 8px; margin: -4px 12px 10px; padding: 0 18px;
+      font-size: 13px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden;
+    }
+    .sb-pass svg { flex: none; color: var(--accent-down); }
+    .sb-pass span { overflow: hidden; text-overflow: ellipsis; }
     .sb-empty { font-size: var(--type-sub); color: var(--ink-secondary); padding: var(--space-12) var(--space-24); }
 
     /* Account */
@@ -3056,6 +3080,7 @@
       body.sidebar-rail .sb-toggle .sb-pico { opacity: 0; transform: scaleX(-1); }
       body.sidebar-rail .sb-toggle:hover .sb-ltile { opacity: 0; }
       body.sidebar-rail .sb-toggle:hover .sb-pico { opacity: 1; }
+      body.sidebar-rail .sb-pass { display: none; }
       body.sidebar-rail .sb-lbl,
       body.sidebar-rail .sb-team-txt,
       body.sidebar-rail .sb-chev,
@@ -3917,7 +3942,7 @@
     <div class="auth-switch" id="auth-intent-toggle">
       <span id="auth-intent-text">New to Leadoff? </span><button type="button" class="link-btn is-strong" id="auth-intent-link" onclick="setAuthIntent(_authIntent === 'signup' ? 'signin' : 'signup')">Create an account</button>
     </div>
-    <p class="auth-foot"><span id="auth-foot-free" hidden>Adding your team is free. </span>Building lineups is part of Leadoff Pro, free for 7 days. <a href="/pricing">See pricing</a></p>
+    <p class="auth-foot"><span id="auth-foot-free" hidden>Adding your team is free. </span><span id="auth-foot-plan">Building lineups is part of Leadoff Pro, free for 7 days.</span> <a href="/pricing">See pricing</a></p>
   </div>
 
   <!-- ── Panel 2: Email Sign-In / Sign-Up ── -->
@@ -4013,11 +4038,14 @@
       <div class="upgrade-icon">
         <svg data-icon="layers" width="40" height="40"></svg>
       </div>
+      <div class="upgrade-kicker" id="paywall-kicker" hidden>Team Pass</div>
       <h2 class="upgrade-title" id="paywall-title">Unlock Lineup Builder</h2>
       <p class="upgrade-sub" id="paywall-message">Generate balanced lineups, auto-assign positions, and manage game day. Try it free for 7 days.</p>
+      <p class="upgrade-covers" id="paywall-covers" hidden></p>
 
       <div class="lc-seg lc-seg--fit upgrade-toggle" role="radiogroup" aria-label="Plan">
         <button class="on" id="pw-btn-monthly" onclick="setPaywallPlan('monthly')">Monthly</button>
+        <button id="pw-btn-season" onclick="setPaywallPlan('season')" hidden>Season</button>
         <button id="pw-btn-yearly" onclick="setPaywallPlan('yearly')">Yearly <span class="upgrade-save">Save 64%</span></button>
       </div>
 
@@ -5046,6 +5074,43 @@ function isUnlockedForTeam(teamId) {
   return _subscriptionActive || lcPassActive(lcTeamPass(teamId || _activeTeamId));
 }
 
+// The launch switch from /team-pass.js. Off (or the file missing) keeps the
+// copy the app had before the Team Pass; it never changes who is unlocked.
+const TEAM_PASS = Object.assign(
+  { live: false, season: false, teamLimit: 5, prices: { monthly: '$2.99', season: '$5.99', yearly: '$12.99' } },
+  window.LEADOFF_TEAM_PASS || {}
+);
+
+// "Covered by Sam": shown to a coach with no plan of their own on a team
+// someone else's Team Pass covers. The server keeps only the first name.
+function lcCoveredByLabel(team) {
+  if (!team || _subscriptionActive) return '';
+  const pass = lcTeamPass(team.id);
+  if (!lcPassActive(pass)) return '';
+  const user = _auth && _auth.currentUser;
+  if (user && pass.holderId === user.uid) return '';
+  const name = String(pass.holderName || '').trim();
+  return name ? 'Covered by ' + name : 'Covered by a Team Pass';
+}
+
+// How many of this account's teams its own Team Pass covers.
+function lcTeamsCoveredByMe() {
+  const user = _auth && _auth.currentUser;
+  if (!user) return 0;
+  return (_userTeams || []).filter(t => {
+    const pass = lcTeamPass(t.id);
+    return lcPassActive(pass) && pass.holderId === user.uid;
+  }).length;
+}
+
+// Copy that changes on launch day. Runs once the markup above is parsed.
+function applyTeamPassCopy() {
+  if (!TEAM_PASS.live) return;
+  const foot = document.getElementById('auth-foot-plan');
+  if (foot) foot.textContent = 'Building lineups is part of the Team Pass, free for 7 days.';
+}
+applyTeamPassCopy();
+
 function initFirebase() {
   if (_db) return { db: _db, auth: _auth };
   try {
@@ -5258,35 +5323,44 @@ async function checkSubscription(user) {
 
 let _paywallPlan = 'monthly';
 
+// What each plan shows on the paywall. The season plan only appears once
+// /team-pass.js says its Stripe price exists.
+const PAYWALL_PLANS = {
+  monthly: { btn: 'pw-btn-monthly', price: () => TEAM_PASS.prices.monthly, period: '/mo' },
+  season:  { btn: 'pw-btn-season',  price: () => TEAM_PASS.prices.season,  period: ' every 3 months' },
+  yearly:  { btn: 'pw-btn-yearly',  price: () => TEAM_PASS.prices.yearly,  period: '/yr' }
+};
+
 function showLineupPaywall() {
-  _paywallPlan = 'monthly';
-  document.getElementById('pw-btn-monthly').classList.add('on');
-  document.getElementById('pw-btn-yearly').classList.remove('on');
-  document.getElementById('pw-price').textContent = '$2.99';
-  document.getElementById('pw-period').textContent = '/mo';
+  const live = TEAM_PASS.live;
+  document.getElementById('paywall-kicker').hidden = !live;
+  const withSeason = live && TEAM_PASS.season;
+  document.getElementById('pw-btn-season').hidden = !withSeason;
+  document.getElementById('pw-btn-season').parentElement.classList.toggle('has-season', withSeason);
+  const covers = document.getElementById('paywall-covers');
+  covers.hidden = !live;
+  document.getElementById('paywall-message').classList.toggle('has-covers', live);
+  if (live) {
+    document.getElementById('paywall-title').innerHTML = 'One pass.<br>The whole team.';
+    document.getElementById('paywall-message').textContent =
+      'One person pays and the whole team is covered: the Lineup Builder here, and walk-ups for every kid in the iPhone app. Free for 7 days.';
+    covers.textContent = 'Covers up to ' + TEAM_PASS.teamLimit + ' teams you create or join.';
+  }
+  setPaywallPlan('monthly');
   document.getElementById('pw-checkout-btn').disabled = false;
   document.getElementById('pw-checkout-btn').textContent = 'Start 7-Day Free Trial';
   showView('paywall');
 }
 
 function setPaywallPlan(plan) {
+  if (!PAYWALL_PLANS[plan]) plan = 'monthly';
   _paywallPlan = plan;
-  const btnM = document.getElementById('pw-btn-monthly');
-  const btnY = document.getElementById('pw-btn-yearly');
-  const price = document.getElementById('pw-price');
-  const period = document.getElementById('pw-period');
-
-  if (plan === 'yearly') {
-    btnM.classList.remove('on');
-    btnY.classList.add('on');
-    price.textContent = '$12.99';
-    period.textContent = '/yr';
-  } else {
-    btnM.classList.add('on');
-    btnY.classList.remove('on');
-    price.textContent = '$2.99';
-    period.textContent = '/mo';
-  }
+  Object.keys(PAYWALL_PLANS).forEach(key => {
+    const btn = document.getElementById(PAYWALL_PLANS[key].btn);
+    if (btn) btn.classList.toggle('on', key === plan);
+  });
+  document.getElementById('pw-price').textContent = PAYWALL_PLANS[plan].price();
+  document.getElementById('pw-period').textContent = PAYWALL_PLANS[plan].period;
 }
 
 async function paywallCheckout() {
@@ -7107,6 +7181,8 @@ function renderSidebar() {
     html += isCoachRole(team)
       ? `<a class="sb-build ${inLineupBuilder ? 'active' : ''}" href="#" onclick="sidebarNewLineup('${sbAttr(team.id)}'); return false;"><span class="sb-plus">${lcIcon('plus', 16)}</span><span class="sb-lbl">Build lineup</span><span class="sb-tip">Build lineup</span></a>`
       : `<div style="height:14px"></div>`;
+    const coveredBy = isCoachRole(team) ? lcCoveredByLabel(team) : '';
+    if (coveredBy) html += `<div class="sb-pass sb-lbl" title="A Team Pass on this team unlocks the Lineup Builder for its coaches.">${lcIcon('check', 16)}<span>${escHtml(coveredBy)}</span></div>`;
     html += sbItem(`navigate('#/team/${sbAttr(team.id)}/schedule')`, lcIcon('calendar', 20), 'Schedule', onTeam && (section === 'schedule' || section === 'lineupDetail'));
     html += sbItem(`navigate('#/team/${sbAttr(team.id)}/players')`, lcIcon('players', 20), 'Players', onTeam && section === 'players');
     if (isCoachRole(team)) html += sbItem(`navigate('#/team/${sbAttr(team.id)}/overview')`, lcIcon('overview', 20), 'Overview', onTeam && section === 'overview');
@@ -7135,7 +7211,7 @@ function renderSidebar() {
         </button>
         <span class="sb-tip">Account</span>
         <div class="lc-menu lc-menu--drop lc-menu--up" role="menu">
-          <div class="lc-menu-head"><b>${escHtml(name)}</b>${email && email !== name ? `<span>${escHtml(email)}</span>` : ''}</div>
+          <div class="lc-menu-head"><b>${escHtml(name)}</b>${email && email !== name ? `<span>${escHtml(email)}</span>` : ''}${lcTeamsCoveredByMe() ? `<span class="lc-menu-plan">Your Team Pass covers ${lcTeamsCoveredByMe()} of ${TEAM_PASS.teamLimit} teams</span>` : ''}</div>
           ${(_hasWebBilling || _subscriptionActive) ? `<button class="lc-menu-item" type="button" role="menuitem" onclick="closeSbMenu(); closeSidebarDrawer(); openBillingPortal()">${lcIcon('billing', 18)}Manage subscription</button>` : ''}
           <button class="lc-menu-item" type="button" role="menuitem" onclick="closeSbMenu(); closeSidebarDrawer(); toggleFeedback()">${lcIcon('feedback', 18)}Send feedback</button>
           <a class="lc-menu-item" role="menuitem" href="https://getleadoff.com" target="_blank" rel="noopener">${lcIcon('link', 18)}getleadoff.com</a>

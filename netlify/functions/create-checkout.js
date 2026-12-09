@@ -1,10 +1,11 @@
 // Netlify serverless function: creates a Stripe Checkout Session for Lineup Card Pro.
-// Expects POST with JSON body: { plan: "monthly" | "yearly", firebaseUid: "...", email: "..." }
+// Expects POST with JSON body: { plan: "monthly" | "season" | "yearly", firebaseUid: "...", email: "..." }
 //
 // Environment variables required in Netlify dashboard:
 //   STRIPE_SECRET_KEY — your Stripe secret key (sk_live_... or sk_test_...)
 //   STRIPE_MONTHLY_PRICE_ID — Stripe Price ID for the $2/mo plan
 //   STRIPE_YEARLY_PRICE_ID  — Stripe Price ID for the $18/yr plan
+//   STRIPE_SEASON_PRICE_ID  — Stripe Price ID for the season plan (every 3 months); optional
 //   SITE_URL — fallback origin when the request has no Origin header (e.g. https://app.getleadoff.com)
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
@@ -50,11 +51,15 @@ exports.handler = async function (event) {
     };
   }
 
-  // Map plan name to Stripe Price ID
+  // Map plan name to Stripe Price ID. The season plan (3 months, Team Pass,
+  // Dec 2026) only works once STRIPE_SEASON_PRICE_ID is set; until then it
+  // answers "not configured" below and never falls back to another price.
   const priceId =
     plan === 'yearly'
       ? process.env.STRIPE_YEARLY_PRICE_ID
-      : process.env.STRIPE_MONTHLY_PRICE_ID;
+      : plan === 'season'
+        ? process.env.STRIPE_SEASON_PRICE_ID
+        : process.env.STRIPE_MONTHLY_PRICE_ID;
 
   if (!priceId) {
     return {

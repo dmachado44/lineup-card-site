@@ -86,7 +86,9 @@ async function applySubscription(firebaseUid, subscription, extra = {}, email = 
     const update = {
       stripeStatus: subscription.status,
       stripePriceId: price.id,
-      stripePlan: price.recurring.interval === 'year' ? 'yearly' : 'monthly',
+      stripePlan: price.recurring.interval === 'year'
+        ? 'yearly'
+        : (price.recurring.interval === 'month' && price.recurring.interval_count === 3 ? 'season' : 'monthly'),
       subscriptionUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
       ...extra,
     };

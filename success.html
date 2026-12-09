@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to Pro · Leadoff</title>
+  <title>You're all set · Leadoff</title>
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://app.getleadoff.com/success" />
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -76,12 +76,23 @@
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <h1 class="display">You're all set.</h1>
-      <p class="lead">Pro is active. Unlimited teams, the fair-play lineup engine, strategy slider, game history, sharing, and priority support are ready to go.</p>
+      <p class="lead" id="success-lead">Pro is active. Unlimited teams, the fair-play lineup engine, strategy slider, game history, sharing, and priority support are ready to go.</p>
       <a href="/app" class="sticker-btn accent lg">Build your lineup</a>
       <p class="note">Your 7-day free trial has started. You won't be charged until it ends.</p>
     </div>
     <p class="foot">Questions? <a href="mailto:hello@getleadoff.com">hello@getleadoff.com</a></p>
   </main>
+
+  <!-- Team Pass launch switch: the same file app.html and /pricing read -->
+  <script src="/team-pass.js"></script>
+  <script>
+    (function () {
+      var tp = window.LEADOFF_TEAM_PASS;
+      if (!tp || !tp.live) return;
+      document.getElementById('success-lead').textContent =
+        'Your Team Pass is on. The Lineup Builder is ready, and your pass covers up to ' + tp.teamLimit + ' teams you create or join.';
+    })();
+  </script>
 
   <!-- Footer: getleadoff.com's (CTA band, four link columns, wordmark), absolute links -->
   <footer>
