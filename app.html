@@ -2256,20 +2256,6 @@
       margin-bottom: 28px;
     }
     .upgrade-toggle { margin: 0 auto 24px; }
-    .upgrade-toggle button[hidden] { display: none; }
-    /* Three plans on a phone: the saving moves off the Yearly tab so the row fits */
-    @media (max-width: 440px) { .upgrade-toggle.has-season .upgrade-save { display: none; } }
-    /* Team Pass (Dec 2026): the plan's name over the title, and one quiet
-       line on how many teams it covers. */
-    .upgrade-kicker {
-      font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-      color: var(--accent-down); margin-bottom: 8px;
-    }
-    .upgrade-sub.has-covers { margin-bottom: 8px; }
-    .upgrade-covers {
-      font-size: 14px; font-style: italic; color: var(--ink-secondary);
-      line-height: 1.4; margin-bottom: 28px;
-    }
     .upgrade-save {
       display: inline-block;
       padding: 2px 7px;
@@ -2298,6 +2284,73 @@
       color: var(--ink-secondary);
       margin-top: 12px;
     }
+    /* ── TEAM PASS TICKET (Dec 2026): the iOS paywall's ticket on the web.
+       The ticket is this screen's one sticker; everything else is quiet. ── */
+    .tp-pay { width: 100%; max-width: 420px; text-align: left; }
+    .tp-pay[hidden], .upgrade-card[hidden], .tp-chip[hidden] { display: none; }
+    .tp-kicker { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-down); }
+    .tp-title {
+      font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: .01em;
+      font-size: 44px; line-height: .9; margin: 4px 0 20px; color: var(--ink);
+    }
+    .tp-ticket {
+      position: relative; display: flex; min-height: 222px; margin-right: 4px;
+      background: var(--panel); border: 2px solid var(--sticker-ink); border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sticker);
+    }
+    .tp-ticket.tp-tip { animation: tpTip var(--dur-pop, .45s) var(--ease-pop, cubic-bezier(.3,1.2,.5,1)) both; }
+    @keyframes tpTip { 0% { transform: rotate(-1.5deg) scale(.98); } 100% { transform: none; } }
+    .tp-main { flex: 1; min-width: 0; padding: 16px 16px 14px; display: flex; flex-direction: column; }
+    .tp-plan { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 14px; letter-spacing: .1em; color: var(--alert-ink); }
+    .tp-price { font-family: var(--font-display); font-weight: 900; font-size: 62px; line-height: .9; margin-top: 2px; color: var(--ink); }
+    .tp-price small { font-size: 22px; margin-left: 4px; color: var(--ink-secondary); }
+    .tp-line { margin-top: 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .tp-math { margin-top: 2px; font-size: 14px; color: var(--ink-secondary); }
+    .tp-five { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 5px; }
+    .tp-five b { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+    .tp-spots { display: flex; gap: 6px; }
+    .tp-spot {
+      flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink-secondary);
+      border: 2px dashed var(--hairline-strong);
+    }
+    .tp-spot.on { border: none; }
+    .tp-spot.on .sb-badge { width: 30px; height: 30px; font-size: 12px; }
+    .tp-perf { position: relative; flex: none; width: 0; border-left: 2px dashed var(--hairline-strong); margin: 10px 0; }
+    .tp-perf::before, .tp-perf::after {
+      content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--page); border: 2px solid var(--sticker-ink);
+    }
+    .tp-perf::before { top: -23px; clip-path: inset(50% 0 0 0); }
+    .tp-perf::after { bottom: -23px; clip-path: inset(0 0 50% 0); }
+    .tp-stub { flex: none; width: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; }
+    .tp-stub img { width: 52px; height: 61px; }
+    .tp-stub b { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 16px; line-height: 1; text-align: center; color: var(--ink); }
+    .tp-stub small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-down); text-align: center; }
+    .tp-note { margin: 14px 0 0; font-size: 14px; font-style: italic; color: var(--ink-secondary); }
+    .tp-sec { margin: 28px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-secondary); }
+    .tp-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+    .tp-chip {
+      min-height: 64px; border: none; border-radius: var(--radius-control); background: var(--panel); color: var(--ink);
+      font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: inset 0 0 0 1px var(--hairline), var(--shadow-raised);
+      transition: transform var(--dur-pop, .2s) var(--ease-pop, ease), box-shadow .15s, background .15s;
+    }
+    .tp-chip b { font-size: 16px; font-weight: 700; }
+    .tp-chip small { font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
+    .tp-chip:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong), var(--shadow-raised); }
+    .tp-chip.on { background: var(--accent-wash); box-shadow: inset 0 0 0 2px var(--sticker-ink), 3px 3px 0 0 var(--sticker-ink); transform: translate(-1px, -1px); }
+    .tp-chip:focus-visible { outline: 3px solid var(--accent-down); outline-offset: 3px; }
+    .tp-gets { list-style: none; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+    .tp-gets li { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+    .tp-gets li::before {
+      content: ""; flex: none; width: 14px; height: 14px; background: var(--accent-down);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .tp-pay .upgrade-note, .tp-pay .upgrade-footer { text-align: center; }
+    @media (prefers-reduced-motion: reduce) { .tp-ticket.tp-tip { animation: none; } .tp-chip { transition: none; } }
+
     .upgrade-footer {
       font-size: 13px;
       color: var(--ink-secondary);
@@ -4034,18 +4087,60 @@
     <div id="topbar-auth-paywall"></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 140px);padding:20px;">
-    <div class="upgrade-card">
+    <div class="tp-pay" id="tp-pay" hidden>
+      <div class="tp-kicker">Team Pass</div>
+      <h2 class="tp-title">One pass.<br>The whole team.</h2>
+
+      <div class="tp-ticket" id="tp-ticket" role="img" aria-label="">
+        <div class="tp-main">
+          <span class="tp-plan" id="tp-plan"></span>
+          <span class="tp-price"><span id="tp-price"></span><small id="tp-per"></small></span>
+          <span class="tp-line" id="tp-line"></span>
+          <span class="tp-math" id="tp-math"></span>
+          <span class="tp-five">
+            <b>Good for 5 teams</b>
+            <span class="tp-spots" aria-hidden="true"><span class="tp-spot" id="tp-spot1">1</span><span class="tp-spot">2</span><span class="tp-spot">3</span><span class="tp-spot">4</span><span class="tp-spot">5</span></span>
+          </span>
+        </div>
+        <span class="tp-perf" aria-hidden="true"></span>
+        <div class="tp-stub">
+          <img src="/assets/paywall-foam-finger.svg" alt="" width="52" height="61">
+          <b>Admit all</b>
+          <small>7 days free</small>
+        </div>
+      </div>
+      <p class="tp-note" id="tp-note"></p>
+
+      <div class="tp-sec">Pick how you pay</div>
+      <div class="tp-chips" id="tp-chips" role="radiogroup" aria-label="How to pay">
+        <button type="button" class="tp-chip" id="tp-chip-season" role="radio" onclick="setPaywallPlan('season')" hidden><b>Season</b><small></small></button>
+        <button type="button" class="tp-chip" id="tp-chip-yearly" role="radio" onclick="setPaywallPlan('yearly')"><b>Year</b><small></small></button>
+        <button type="button" class="tp-chip" id="tp-chip-monthly" role="radio" onclick="setPaywallPlan('monthly')"><b>Monthly</b><small></small></button>
+      </div>
+
+      <div class="tp-sec">What your team gets</div>
+      <ul class="tp-gets">
+        <li>Lineup Builder</li>
+        <li>Walk-ups for every kid</li>
+        <li>Any parent can DJ</li>
+        <li>Offline at the field</li>
+      </ul>
+
+      <button class="btn btn-primary btn-block" id="tp-checkout-btn" onclick="paywallCheckout()">Start 7-Day Free Trial</button>
+      <p class="upgrade-note" id="tp-terms"></p>
+      <div class="upgrade-footer">
+        Already subscribed to Leadoff on iOS? <button type="button" class="link-btn" onclick="signOut('/app')">Sign in with that account</button>
+      </div>
+    </div>
+    <div class="upgrade-card" id="upgrade-card">
       <div class="upgrade-icon">
         <svg data-icon="layers" width="40" height="40"></svg>
       </div>
-      <div class="upgrade-kicker" id="paywall-kicker" hidden>Team Pass</div>
       <h2 class="upgrade-title" id="paywall-title">Unlock Lineup Builder</h2>
       <p class="upgrade-sub" id="paywall-message">Generate balanced lineups, auto-assign positions, and manage game day. Try it free for 7 days.</p>
-      <p class="upgrade-covers" id="paywall-covers" hidden></p>
 
       <div class="lc-seg lc-seg--fit upgrade-toggle" role="radiogroup" aria-label="Plan">
         <button class="on" id="pw-btn-monthly" onclick="setPaywallPlan('monthly')">Monthly</button>
-        <button id="pw-btn-season" onclick="setPaywallPlan('season')" hidden>Season</button>
         <button id="pw-btn-yearly" onclick="setPaywallPlan('yearly')">Yearly <span class="upgrade-save">Save 64%</span></button>
       </div>
 
@@ -5323,44 +5418,93 @@ async function checkSubscription(user) {
 
 let _paywallPlan = 'monthly';
 
-// What each plan shows on the paywall. The season plan only appears once
-// /team-pass.js says its Stripe price exists.
+// What each plan shows on the paywall. Before launch only the old card's
+// Monthly / Yearly toggle uses this. At launch the ticket does, and its copy
+// matches the iOS ticket (PaywallPlan in PaywallView.swift): change them
+// together. The season plan only appears once /team-pass.js says its Stripe
+// price exists.
 const PAYWALL_PLANS = {
-  monthly: { btn: 'pw-btn-monthly', price: () => TEAM_PASS.prices.monthly, period: '/mo' },
-  season:  { btn: 'pw-btn-season',  price: () => TEAM_PASS.prices.season,  period: ' every 3 months' },
-  yearly:  { btn: 'pw-btn-yearly',  price: () => TEAM_PASS.prices.yearly,  period: '/yr' }
+  monthly: { btn: 'pw-btn-monthly', chip: 'tp-chip-monthly', months: 1,  period: '/mo', per: '/mo',
+             kicker: 'Team Pass · Monthly', line: 'Pay as you go', then: 'a month' },
+  season:  { btn: null,             chip: 'tp-chip-season',  months: 3,  period: '',    per: '',
+             kicker: 'Team Pass · Season', line: '3 months · one full season', then: 'every 3 months' },
+  yearly:  { btn: 'pw-btn-yearly',  chip: 'tp-chip-yearly',  months: 12, period: '/yr', per: '/yr',
+             kicker: 'Team Pass · Year', line: 'Spring, summer and fall', then: 'a year' }
 };
+function paywallPrice(plan) { return TEAM_PASS.prices[plan] || ''; }
+function paywallAmount(plan) { return parseFloat(String(paywallPrice(plan)).replace(/[^0-9.]/g, '')) || 0; }
 
-function showLineupPaywall() {
+// The ticket's second line: what the plan works out to a month, and what
+// Season saves against three months of Monthly (same rule as iOS).
+function paywallMath(plan) {
+  if (plan === 'monthly') return 'Stop when the season does.';
+  const amount = paywallAmount(plan);
+  const each = 'About $' + (amount / PAYWALL_PLANS[plan].months).toFixed(2) + ' a month.';
+  if (plan !== 'season') return each;
+  const three = paywallAmount('monthly') * 3;
+  if (!three || !amount) return each;
+  const percent = Math.floor((three - amount) / three * 100);
+  if (percent >= 30 && percent <= 36) return each + ' A third less than monthly.';
+  if (percent >= 5) return each + ' ' + percent + '% less than monthly.';
+  return each;
+}
+
+// teamId: the team whose Lineup Builder was asked for.
+function showLineupPaywall(teamId) {
   const live = TEAM_PASS.live;
-  document.getElementById('paywall-kicker').hidden = !live;
-  const withSeason = live && TEAM_PASS.season;
-  document.getElementById('pw-btn-season').hidden = !withSeason;
-  document.getElementById('pw-btn-season').parentElement.classList.toggle('has-season', withSeason);
-  const covers = document.getElementById('paywall-covers');
-  covers.hidden = !live;
-  document.getElementById('paywall-message').classList.toggle('has-covers', live);
+  document.getElementById('tp-pay').hidden = !live;
+  document.getElementById('upgrade-card').hidden = live;
   if (live) {
-    document.getElementById('paywall-title').innerHTML = 'One pass.<br>The whole team.';
-    document.getElementById('paywall-message').textContent =
-      'One person pays and the whole team is covered: the Lineup Builder here, and walk-ups for every kid in the iPhone app. Free for 7 days.';
-    covers.textContent = 'Covers up to ' + TEAM_PASS.teamLimit + ' teams you create or join.';
+    const withSeason = !!TEAM_PASS.season;
+    document.getElementById('tp-chip-season').hidden = !withSeason;
+    Object.keys(PAYWALL_PLANS).forEach(key => {
+      document.querySelector('#' + PAYWALL_PLANS[key].chip + ' small').textContent = paywallPrice(key);
+    });
+    // Spot 1 wears the team you came from when the pass is sure to reach it
+    // (five teams or fewer). The server covers owned teams, then joined ones.
+    const team = (_userTeams || []).find(t => t.id === (teamId || _activeTeamId));
+    const sure = team && (_userTeams || []).length <= TEAM_PASS.teamLimit;
+    const spot = document.getElementById('tp-spot1');
+    spot.classList.toggle('on', !!sure);
+    spot.innerHTML = sure ? teamBadgeHtml(team) : '1';
+    document.getElementById('tp-note').textContent = sure
+      ? (team.name || 'This team') + ' first, then your next ' + (TEAM_PASS.teamLimit - 1) + ' teams.'
+      : 'Covers up to ' + TEAM_PASS.teamLimit + ' teams you create or join.';
   }
-  setPaywallPlan('monthly');
-  document.getElementById('pw-checkout-btn').disabled = false;
-  document.getElementById('pw-checkout-btn').textContent = 'Start 7-Day Free Trial';
+  // Season is preselected, as on iOS; before it exists, Monthly as before.
+  setPaywallPlan(live && TEAM_PASS.season ? 'season' : 'monthly');
+  ['pw-checkout-btn', 'tp-checkout-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    btn.disabled = false;
+    btn.textContent = 'Start 7-Day Free Trial';
+  });
   showView('paywall');
 }
 
 function setPaywallPlan(plan) {
   if (!PAYWALL_PLANS[plan]) plan = 'monthly';
+  const changed = plan !== _paywallPlan;
   _paywallPlan = plan;
+  const p = PAYWALL_PLANS[plan];
   Object.keys(PAYWALL_PLANS).forEach(key => {
-    const btn = document.getElementById(PAYWALL_PLANS[key].btn);
+    const btn = PAYWALL_PLANS[key].btn && document.getElementById(PAYWALL_PLANS[key].btn);
     if (btn) btn.classList.toggle('on', key === plan);
+    const chip = document.getElementById(PAYWALL_PLANS[key].chip);
+    if (chip) { chip.classList.toggle('on', key === plan); chip.setAttribute('aria-checked', key === plan ? 'true' : 'false'); }
   });
-  document.getElementById('pw-price').textContent = PAYWALL_PLANS[plan].price();
-  document.getElementById('pw-period').textContent = PAYWALL_PLANS[plan].period;
+  // The old card
+  document.getElementById('pw-price').textContent = paywallPrice(plan);
+  document.getElementById('pw-period').textContent = p.period;
+  // The ticket
+  document.getElementById('tp-plan').textContent = p.kicker;
+  document.getElementById('tp-price').textContent = paywallPrice(plan);
+  document.getElementById('tp-per').textContent = p.per;
+  document.getElementById('tp-line').textContent = p.line;
+  document.getElementById('tp-math').textContent = paywallMath(plan);
+  document.getElementById('tp-terms').textContent = 'Free for 7 days, then ' + paywallPrice(plan) + ' ' + p.then + '. Cancel anytime.';
+  const ticket = document.getElementById('tp-ticket');
+  ticket.setAttribute('aria-label', p.kicker + ', ' + paywallPrice(plan) + ', ' + p.line + ', covers everyone on up to ' + TEAM_PASS.teamLimit + ' teams');
+  if (changed && TEAM_PASS.live) { ticket.classList.remove('tp-tip'); void ticket.offsetWidth; ticket.classList.add('tp-tip'); }
 }
 
 async function paywallCheckout() {
@@ -5369,7 +5513,7 @@ async function paywallCheckout() {
   const user = fb.auth.currentUser;
   if (!user) return;
 
-  const btn = document.getElementById('pw-checkout-btn');
+  const btn = document.getElementById(TEAM_PASS.live ? 'tp-checkout-btn' : 'pw-checkout-btn');
   btn.disabled = true;
   btn.textContent = 'Loading…';
 
@@ -7499,7 +7643,7 @@ async function enterBuilder(teamId, mode, startStep) {
   // ONE gated entry point — never re-checked screen-by-screen inside.
   // Settings mode reuses the builder shell and is NOT gated.
   if (mode === 'lineup' && !isUnlockedForTeam(teamId)) {
-    showLineupPaywall();
+    showLineupPaywall(teamId);
     return;
   }
   if (isPlayersViewActive()) await leavePlayersView();
@@ -14505,7 +14649,7 @@ function goToStep4() {
 
   // Paywall: your own plan, or a Team Pass on this team
   if (!isUnlockedForTeam(_activeTeamId)) {
-    showLineupPaywall();
+    showLineupPaywall(_activeTeamId);
     return;
   }
 

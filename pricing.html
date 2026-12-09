@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pricing · Leadoff</title>
-<meta name="description" content="Leadoff Pro is $2.99/mo or $12.99/yr with a 7-day free trial. Fair lineups, printable lineup cards, and a roster that syncs to the stands. Included with your Leadoff iOS subscription.">
+<meta name="description" content="Leadoff is $2.99/mo or $12.99/yr with a 7-day free trial. Fair lineups, printable lineup cards, and a roster that syncs to the stands. Included with your Leadoff iOS subscription.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://app.getleadoff.com/pricing">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -29,6 +29,8 @@
 <link rel="preload" href="/fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
+<!-- Team Pass launch switch: the same file app.html and /success read -->
+<script src="/team-pass.js"></script>
 <style>
   /* Pricing on the app domain. Tokens, fonts, nav, sticker buttons, pennant,
      kicker, blocks and footer come from /site.css (a generated copy of
@@ -121,6 +123,68 @@
   }
   .plan .sticker-btn { margin-top: var(--space-32); }
   .plan-fine { font-size: 14px; color: var(--ink-secondary); text-align: center; margin-top: var(--space-16); }
+
+  /* ── Team Pass (Dec 2026): at launch the plan block gives way to the iOS
+     paywall's ticket, the same one app.html's paywall wears (.tp-*; change
+     them together). The ticket is the section's one sticker. ── */
+  .tp-plan-col[hidden], .tp-chip[hidden], [data-tp-hide][hidden], [data-tp-show][hidden] { display: none !important; }
+  .tp-plan-col { max-width: 520px; margin-inline: auto; text-align: left; }
+  .tp-ticket {
+    position: relative; display: flex; min-height: 232px; margin-right: 4px;
+    background: var(--panel); border: 2px solid var(--sticker-ink); border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sticker);
+  }
+  .tp-ticket.tp-tip { animation: tpTip .45s cubic-bezier(.3,1.2,.5,1) both; }
+  @keyframes tpTip { 0% { transform: rotate(-1.5deg) scale(.98); } 100% { transform: none; } }
+  .tp-main { flex: 1; min-width: 0; padding: var(--space-20) var(--space-20) var(--space-16); display: flex; flex-direction: column; }
+  .tp-plan { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 15px; letter-spacing: .1em; color: var(--alert-ink); }
+  .tp-price { font-family: var(--font-display); font-weight: 900; font-size: 72px; line-height: .9; margin-top: var(--space-2); color: var(--ink); }
+  .tp-price small { font-size: 24px; margin-left: var(--space-4); color: var(--ink-secondary); }
+  .tp-line { margin-top: var(--space-6); font-size: 16px; font-weight: 700; color: var(--ink); }
+  .tp-math { margin-top: var(--space-2); font-size: 15px; color: var(--ink-secondary); }
+  .tp-five { margin-top: auto; padding-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-6); }
+  .tp-five b { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+  .tp-spots { display: flex; gap: var(--space-6); }
+  .tp-spot {
+    flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink-secondary);
+    border: 2px dashed var(--hairline-strong);
+  }
+  .tp-perf { position: relative; flex: none; width: 0; border-left: 2px dashed var(--hairline-strong); margin: 10px 0; }
+  .tp-perf::before, .tp-perf::after {
+    content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--page); border: 2px solid var(--sticker-ink);
+  }
+  .tp-perf::before { top: -23px; clip-path: inset(50% 0 0 0); }
+  .tp-perf::after { bottom: -23px; clip-path: inset(0 0 50% 0); }
+  .tp-stub { flex: none; width: 124px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-6); padding: 10px var(--space-6); }
+  .tp-stub img { width: 60px; height: 70px; }
+  .tp-stub b { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 18px; line-height: 1; text-align: center; color: var(--ink); }
+  .tp-stub small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-down); text-align: center; }
+  .tp-note { margin-top: var(--space-16); font-size: 15px; font-style: italic; color: var(--ink-secondary); }
+  .tp-sec { margin: var(--space-32) 0 var(--space-12); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-secondary); }
+  .tp-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-12); }
+  .tp-chip {
+    min-height: 68px; border: none; border-radius: var(--radius-control); background: var(--panel); color: var(--ink);
+    font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+    box-shadow: inset 0 0 0 1px var(--hairline), var(--shadow-raised);
+    transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .15s, background .15s;
+  }
+  .tp-chip b { font-size: 17px; font-weight: 700; }
+  .tp-chip small { font-size: 14px; font-weight: 600; color: var(--ink-secondary); }
+  .tp-chip:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong), var(--shadow-raised); }
+  .tp-chip.on { background: var(--accent-wash); box-shadow: inset 0 0 0 2px var(--sticker-ink), 3px 3px 0 0 var(--sticker-ink); transform: translate(-1px, -1px); }
+  .tp-gets { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12) var(--space-16); }
+  .tp-gets li { display: flex; align-items: flex-start; gap: var(--space-12); font-size: var(--type-marketing-body); font-weight: 600; line-height: 1.4; color: var(--ink); }
+  .tp-plan-col .sticker-btn { margin-top: var(--space-32); }
+  @media (max-width: 480px) {
+    .tp-price { font-size: 62px; }
+    .tp-stub { width: 100px; }
+    .tp-stub img { width: 52px; height: 61px; }
+    .tp-main { padding: var(--space-16) var(--space-16) var(--space-12); }
+    .tp-gets { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tp-ticket.tp-tip { animation: none; } .tp-chip { transition: none; } }
 
   /* Already subscribed on iOS: a quiet white block under the plan */
   .ios-note {
@@ -326,10 +390,10 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
       <span class="kicker">Pricing</span>
-      <h1 class="display" id="hero-title">One plan.<br>The whole gameday.</h1>
-      <p class="hero-lead">Fair lineups, printable lineup cards, and a roster that syncs straight to the stands. Try it free for 7 days.</p>
+      <h1 class="display" id="hero-title" data-tp-html="One pass.&lt;br&gt;The whole team.">One plan.<br>The whole gameday.</h1>
+      <p class="hero-lead" data-tp="One person pays and the whole team is covered: fair lineups here, and walk-ups for every kid in the iPhone app. Try it free for 7 days.">Fair lineups, printable lineup cards, and a roster that syncs straight to the stands. Try it free for 7 days.</p>
 
-      <div class="seg billing-toggle" role="radiogroup" aria-label="Billing period">
+      <div class="seg billing-toggle" data-tp-hide role="radiogroup" aria-label="Billing period">
         <button type="button" class="billing-btn active" id="btn-monthly" role="radio" aria-checked="true" onclick="setBilling('monthly')">Monthly</button>
         <button type="button" class="billing-btn" id="btn-yearly" role="radio" aria-checked="false" onclick="setBilling('yearly')">Yearly <span class="save">Save 64%</span></button>
       </div>
@@ -338,7 +402,49 @@
 
   <!-- Plan -->
   <section class="wrap plan-wrap" aria-label="Pricing plans">
-    <div class="block plan">
+    <div class="tp-plan-col" id="tp-plan-col" hidden>
+      <div class="tp-ticket" id="tp-ticket" role="img" aria-label="">
+        <div class="tp-main">
+          <span class="tp-plan" id="tp-plan"></span>
+          <span class="tp-price"><span id="tp-price"></span><small id="tp-per"></small></span>
+          <span class="tp-line" id="tp-line"></span>
+          <span class="tp-math" id="tp-math"></span>
+          <span class="tp-five">
+            <b>Good for 5 teams</b>
+            <span class="tp-spots" aria-hidden="true"><span class="tp-spot">1</span><span class="tp-spot">2</span><span class="tp-spot">3</span><span class="tp-spot">4</span><span class="tp-spot">5</span></span>
+          </span>
+        </div>
+        <span class="tp-perf" aria-hidden="true"></span>
+        <div class="tp-stub">
+          <img src="/assets/paywall-foam-finger.svg" alt="" width="60" height="70">
+          <b>Admit all</b>
+          <small>7 days free</small>
+        </div>
+      </div>
+      <p class="tp-note">Covers up to 5 teams you create or join.</p>
+
+      <div class="tp-sec">Pick how you pay</div>
+      <div class="tp-chips" role="radiogroup" aria-label="How to pay">
+        <button type="button" class="tp-chip" id="tp-chip-season" role="radio" onclick="setTpPlan('season')" hidden><b>Season</b><small></small></button>
+        <button type="button" class="tp-chip" id="tp-chip-yearly" role="radio" onclick="setTpPlan('yearly')"><b>Year</b><small></small></button>
+        <button type="button" class="tp-chip" id="tp-chip-monthly" role="radio" onclick="setTpPlan('monthly')"><b>Monthly</b><small></small></button>
+      </div>
+
+      <div class="tp-sec">What your team gets</div>
+      <ul class="tp-gets">
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Lineup Builder</li>
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Walk-ups for every kid</li>
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Any parent can DJ</li>
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Offline at the field</li>
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Save and print lineup cards</li>
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Game history and playing-time stats</li>
+      </ul>
+
+      <button type="button" onclick="startCheckout()" class="sticker-btn accent lg full" id="tp-start-trial">Start free trial</button>
+      <p class="plan-fine" id="tp-terms"></p>
+    </div>
+
+    <div class="block plan" data-tp-hide>
       <span class="pennant">7-day free trial</span>
       <h2 class="plan-name">Pro</h2>
       <p class="plan-sub">Everything a coach needs on gameday</p>
@@ -370,7 +476,7 @@
       </div>
       <div class="ios-text">
         <strong>Already subscribed to Leadoff on iOS?</strong>
-        Pro on the web is included. Sign in with the same account and you are set.
+        <span data-tp="Your Team Pass works here too. Sign in with the same account and you are set.">Pro on the web is included. Sign in with the same account and you are set.</span>
       </div>
       <a href="/app" class="sticker-btn cream sm">Sign in</a>
     </div>
@@ -381,20 +487,26 @@
     <div class="wrap split">
       <div class="split-side">
         <h2 class="display sec-title" id="compare-title">Compare plans</h2>
-        <p class="sec-lead">Start free. Go Pro when the season gets serious.</p>
+        <p class="sec-lead" data-tp="Start free. Get a Team Pass when the season gets serious.">Start free. Go Pro when the season gets serious.</p>
       </div>
 
       <div class="block compare" role="table" aria-label="Feature comparison">
         <div class="compare-row compare-head" role="row">
           <div class="compare-cell" role="columnheader"><span class="compare-name">Feature</span></div>
           <div class="compare-cell" role="columnheader"><span class="compare-name">Free</span><span class="compare-label">Get started</span></div>
-          <div class="compare-cell" role="columnheader"><span class="compare-name">Pro</span><span class="compare-label">Everything included</span></div>
+          <div class="compare-cell" role="columnheader"><span class="compare-name" data-tp="Team Pass">Pro</span><span class="compare-label" data-tp="Covers the whole team">Everything included</span></div>
         </div>
 
         <div class="compare-row" role="row">
           <div class="compare-cell" role="rowheader"><div><div class="compare-feature">Teams</div><div class="compare-desc">Create and manage teams</div></div></div>
           <div class="compare-cell" role="cell">Unlimited</div>
           <div class="compare-cell" role="cell">Unlimited</div>
+        </div>
+
+        <div class="compare-row" role="row" data-tp-show hidden>
+          <div class="compare-cell" role="rowheader"><div><div class="compare-feature">Teams covered</div><div class="compare-desc">One pass unlocks everyone on the team</div></div></div>
+          <div class="compare-cell" role="cell"><svg width="22" height="22" class="mark-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="7" y1="12" x2="17" y2="12"/></svg><span class="sr-only">Not included</span></div>
+          <div class="compare-cell" role="cell">Up to 5</div>
         </div>
 
         <div class="compare-row" role="row">
@@ -462,24 +574,28 @@
       </div>
       <div class="faq">
         <details>
-          <summary>Is Pro really included with my Leadoff iOS subscription?<span class="plus" aria-hidden="true"></span></summary>
-          <div class="a"><div class="a-in">Yes. If you have an active Leadoff subscription on iOS, sign in here with the same account and you get full Pro access at no extra cost. Your roster, players, and position preferences sync automatically.</div></div>
+          <summary><span data-tp="I already subscribe on iPhone. Do I need to pay again?">Is Pro really included with my Leadoff iOS subscription?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div class="a"><div class="a-in" data-tp="No. Your subscription is a Team Pass, and it works here too. Sign in with the same account and the Lineup Builder is open. Your roster, players, and position preferences sync automatically.">Yes. If you have an active Leadoff subscription on iOS, sign in here with the same account and you get full Pro access at no extra cost. Your roster, players, and position preferences sync automatically.</div></div>
         </details>
         <details>
-          <summary>What do I get with Pro?<span class="plus" aria-hidden="true"></span></summary>
-          <div class="a"><div class="a-in">Pro includes the fair-play lineup builder, the strategy slider for competitive play, full game history and team statistics, lineup sharing with coaches and parents, and priority support.</div></div>
+          <summary><span data-tp="What does the Team Pass cover?">What do I get with Pro?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div class="a"><div class="a-in" data-tp="Everyone on up to 5 teams you create or join. On the web that is the fair-play lineup builder, the strategy slider for competitive play, full game history and team statistics, and lineup sharing with coaches and parents. In the iPhone app it is walk-up music for every kid in the lineup, and any parent on the team can run it.">Pro includes the fair-play lineup builder, the strategy slider for competitive play, full game history and team statistics, lineup sharing with coaches and parents, and priority support.</div></div>
         </details>
         <details>
-          <summary>How does the 7-day free trial work?<span class="plus" aria-hidden="true"></span></summary>
-          <div class="a"><div class="a-in">Start the trial and you get every Pro feature for 7 days at no charge. If it is not for you, cancel before the trial ends and you will not be billed.</div></div>
+          <summary><span data-tp="How does the 7-day free trial work?">How does the 7-day free trial work?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div class="a"><div class="a-in" data-tp="Start the trial and your Team Pass is on for 7 days at no charge. If it is not for you, cancel before the trial ends and you will not be billed.">Start the trial and you get every Pro feature for 7 days at no charge. If it is not for you, cancel before the trial ends and you will not be billed.</div></div>
         </details>
         <details>
-          <summary>Can I cancel anytime?<span class="plus" aria-hidden="true"></span></summary>
-          <div class="a"><div class="a-in">Yes. Cancel at any time from your account settings. You keep Pro through the end of your current billing period.</div></div>
+          <summary><span data-tp="Can I cancel anytime?">Can I cancel anytime?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div class="a"><div class="a-in" data-tp="Yes. Cancel at any time from your account settings. Your Team Pass stays on through the end of your current billing period.">Yes. Cancel at any time from your account settings. You keep Pro through the end of your current billing period.</div></div>
         </details>
         <details>
-          <summary>Do I need the iOS app to use Leadoff on the web?<span class="plus" aria-hidden="true"></span></summary>
-          <div class="a"><div class="a-in">No. Anyone can subscribe to Pro directly on the web. iOS subscribers get it included, but the web lineup builder works great on its own.</div></div>
+          <summary><span data-tp="Do I need the iOS app to use Leadoff on the web?">Do I need the iOS app to use Leadoff on the web?</span><span class="plus" aria-hidden="true"></span></summary>
+          <div class="a"><div class="a-in" data-tp="No. You can get a Team Pass right here, and the web lineup builder works great on its own. The same pass covers your team in the iPhone app whenever you add it.">No. Anyone can subscribe to Pro directly on the web. iOS subscribers get it included, but the web lineup builder works great on its own.</div></div>
+        </details>
+        <details data-tp-show hidden>
+          <summary>Who on the team should get the pass?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="a"><div class="a-in">Only one person on the team needs one. Usually that is the head coach or a team parent. Once they have it, everyone else on the team is covered.</div></div>
         </details>
       </div>
     </div>
@@ -627,6 +743,68 @@
     }
   }
 
+  // ── Team Pass (Dec 2026) ──
+  // /team-pass.js decides. Off: this page is exactly what it was. On: the
+  // hero, plan, compare and FAQ copy switch (data-tp attributes) and the
+  // plan block gives way to the ticket. Plan copy matches app.html's
+  // PAYWALL_PLANS and the iOS ticket: change them together.
+  var TP = window.LEADOFF_TEAM_PASS || { live: false };
+  var TP_PLANS = {
+    monthly: { months: 1,  per: '/mo', kicker: 'Team Pass · Monthly', line: 'Pay as you go', then: 'a month' },
+    season:  { months: 3,  per: '',    kicker: 'Team Pass · Season',  line: '3 months · one full season', then: 'every 3 months' },
+    yearly:  { months: 12, per: '/yr', kicker: 'Team Pass · Year',    line: 'Spring, summer and fall', then: 'a year' }
+  };
+  var _tpPlan = '';
+  function tpPrice(plan) { return (TP.prices && TP.prices[plan]) || ''; }
+  function tpAmount(plan) { return parseFloat(String(tpPrice(plan)).replace(/[^0-9.]/g, '')) || 0; }
+  function tpMath(plan) {
+    if (plan === 'monthly') return 'Stop when the season does.';
+    var amount = tpAmount(plan);
+    var each = 'About $' + (amount / TP_PLANS[plan].months).toFixed(2) + ' a month.';
+    if (plan !== 'season') return each;
+    var three = tpAmount('monthly') * 3;
+    if (!three || !amount) return each;
+    var percent = Math.floor((three - amount) / three * 100);
+    if (percent >= 30 && percent <= 36) return each + ' A third less than monthly.';
+    if (percent >= 5) return each + ' ' + percent + '% less than monthly.';
+    return each;
+  }
+  function setTpPlan(plan) {
+    if (!TP_PLANS[plan]) plan = 'monthly';
+    var changed = _tpPlan && plan !== _tpPlan;
+    _tpPlan = plan;
+    window._selectedPlan = plan;   // what startCheckout sends
+    var p = TP_PLANS[plan];
+    Object.keys(TP_PLANS).forEach(function (key) {
+      var chip = document.getElementById('tp-chip-' + key);
+      chip.classList.toggle('on', key === plan);
+      chip.setAttribute('aria-checked', key === plan ? 'true' : 'false');
+    });
+    document.getElementById('tp-plan').textContent = p.kicker;
+    document.getElementById('tp-price').textContent = tpPrice(plan);
+    document.getElementById('tp-per').textContent = p.per;
+    document.getElementById('tp-line').textContent = p.line;
+    document.getElementById('tp-math').textContent = tpMath(plan);
+    document.getElementById('tp-terms').textContent = 'Free for 7 days, then ' + tpPrice(plan) + ' ' + p.then + '. Cancel anytime.';
+    var ticket = document.getElementById('tp-ticket');
+    ticket.setAttribute('aria-label', p.kicker + ', ' + tpPrice(plan) + ', ' + p.line + ', covers everyone on up to ' + (TP.teamLimit || 5) + ' teams');
+    if (changed) { ticket.classList.remove('tp-tip'); void ticket.offsetWidth; ticket.classList.add('tp-tip'); }
+  }
+  function applyTeamPassPricing() {
+    if (!TP.live) return;
+    document.querySelectorAll('[data-tp]').forEach(function (el) { el.textContent = el.getAttribute('data-tp'); });
+    document.querySelectorAll('[data-tp-html]').forEach(function (el) { el.innerHTML = el.getAttribute('data-tp-html'); });
+    document.querySelectorAll('[data-tp-hide]').forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll('[data-tp-show]').forEach(function (el) { el.hidden = false; });
+    document.getElementById('tp-plan-col').hidden = false;
+    document.getElementById('tp-chip-season').hidden = !TP.season;
+    Object.keys(TP_PLANS).forEach(function (key) {
+      document.querySelector('#tp-chip-' + key + ' small').textContent = tpPrice(key);
+    });
+    setTpPlan(TP.season ? 'season' : 'monthly');
+  }
+  applyTeamPassPricing();
+
   // ── FAQ accordion (same behavior as index.html) ──
   var faqReducedMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
   document.querySelectorAll(".faq details").forEach(function (d) {
@@ -692,6 +870,7 @@
 
   // Track billing toggle
   var _selectedPlan = 'monthly';
+  if (TP.live && _tpPlan) _selectedPlan = _tpPlan;   // the ticket's pick, made before this script ran
   var _origSetBilling = setBilling;
   setBilling = function(period) {
     _selectedPlan = period;
@@ -871,7 +1050,7 @@
       return;
     }
 
-    var btn = document.getElementById('btn-start-trial');
+    var btn = document.getElementById(TP.live ? 'tp-start-trial' : 'btn-start-trial');
     var origText = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Loading…';
