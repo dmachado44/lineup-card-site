@@ -5017,6 +5017,35 @@ function hasActiveSubscription(data) {
   }
 }
 
+// Team Pass (Dec 2026): one person's subscription can cover everyone on a
+// team. The server writes teams/{id}.pass ({ holderId, holderName, until,
+// isTrial, ... }) and the security rules reject any client write to it, so
+// the web only ever READS it. It is mapped to `teamPass` here, never `pass`,
+// so no team write can echo it back. No pass on a team, or a lapsed one,
+// means the per-person rule above is all there is. Mirrors the iOS app's
+// SubscriptionService.isUnlocked(for:) and TeamPass.isActive().
+function lcPassActive(pass) {
+  if (!pass || !pass.holderId) return false;
+  const until = lcMillis(pass.until);
+  return !until || until > Date.now();
+}
+
+// The pass on a team this user is on: the open team's live doc first, then
+// the team list.
+function lcTeamPass(teamId) {
+  if (!teamId) return null;
+  // The open team's doc is live: trust it, pass or no pass.
+  if (_activeTeamMeta && _activeTeamMeta.id === teamId && 'teamPass' in _activeTeamMeta) return _activeTeamMeta.teamPass;
+  const team = (_userTeams || []).find(t => t.id === teamId);
+  return team ? team.teamPass || null : null;
+}
+
+// The one check every paid door uses: your own plan, or a Team Pass on
+// this team.
+function isUnlockedForTeam(teamId) {
+  return _subscriptionActive || lcPassActive(lcTeamPass(teamId || _activeTeamId));
+}
+
 function initFirebase() {
   if (_db) return { db: _db, auth: _auth };
   try {
@@ -5889,6 +5918,8 @@ function mapTeamDoc(d) {
     coachIds:  data.coachIds || [],
     memberIds: data.memberIds || [],
     inviteCode: data.inviteCode || '',
+    // Read-only: who covers this team (Team Pass). Server-written.
+    teamPass: data.pass || null,
     // Read-only: drives the Schedule's "Set up your league rules" row.
     hasLeagueRules: !!data.leagueRules
   };
@@ -6247,7 +6278,8 @@ async function selectTeam(teamId, closeDropdown = true) {
       coachIds:    teamData.coachIds || [],
       memberIds:   teamData.memberIds || [],
       memberNames: teamData.memberNames || {},
-      inviteCode:  teamData.inviteCode || ''
+      inviteCode:  teamData.inviteCode || '',
+      teamPass:    teamData.pass || null
     };
 
     // Team fields + league rules → state and the settings forms (shared
@@ -6465,7 +6497,8 @@ function applyLiveTeamDoc(data) {
     coachIds:    data.coachIds || [],
     memberIds:   data.memberIds || [],
     memberNames: data.memberNames || {},
-    inviteCode:  data.inviteCode || ''
+    inviteCode:  data.inviteCode || '',
+    teamPass:    data.pass || null
   });
   const b = document.getElementById('view-builder');
   const inBuilder = !!(b && b.classList.contains('active'));
@@ -6860,6 +6893,7 @@ const LC_ICON_PATHS = {
   field: '<path d="M12 3l9 9-9 9-9-9z"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   note: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
+  table: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9.5h16M4 15h16M10 9.5v11"/>',
   phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
   laptop: '<rect x="3.5" y="4.5" width="17" height="11.5" rx="1.8"/><path d="M2 19.5h20"/>',
   layers: '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
@@ -6877,6 +6911,7 @@ const LC_ICON_PATHS = {
   printer: '<path d="M7 9V3.5h10V9"/><path d="M7 17H5.5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H17"/><path d="M7 14h10v6.5H7z"/>',
   camera: '<path d="M3.5 8.5a2 2 0 0 1 2-2h2.3L9.3 4h5.4l1.5 2.5h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
   scan: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><rect x="8.5" y="8.5" width="3" height="3" rx=".6"/><rect x="12.5" y="12.5" width="3" height="3" rx=".6"/><path d="M15.5 8.5v1M8.5 15.5h1"/>',
+  scanLine: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M2.5 12h19"/>',
   trash: '<path d="M4 6.5h16M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5M5.5 6.5l.7 12.7a2 2 0 0 0 2 1.8h7.6a2 2 0 0 0 2-1.8l.7-12.7M9.8 10.5v6M14.2 10.5v6"/>',
   eraser: '<path d="M8.5 20.5l-4.6-4.6a2 2 0 0 1 0-2.8L13.1 3.9a2 2 0 0 1 2.8 0l4.2 4.2a2 2 0 0 1 0 2.8L10.5 20.5zM8.5 20.5H20M8.8 8.2l7 7"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -7387,7 +7422,7 @@ async function enterBuilder(teamId, mode, startStep) {
   // Gate at the door (iOS decision): the whole lineup builder sits behind
   // ONE gated entry point — never re-checked screen-by-screen inside.
   // Settings mode reuses the builder shell and is NOT gated.
-  if (mode === 'lineup' && !_subscriptionActive) {
+  if (mode === 'lineup' && !isUnlockedForTeam(teamId)) {
     showLineupPaywall();
     return;
   }
@@ -14392,8 +14427,8 @@ function goToStep4() {
     return;
   }
 
-  // Paywall: require active subscription to create/edit lineups
-  if (!_subscriptionActive) {
+  // Paywall: your own plan, or a Team Pass on this team
+  if (!isUnlockedForTeam(_activeTeamId)) {
     showLineupPaywall();
     return;
   }
